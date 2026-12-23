@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.* 
+.git/
+.gitignore
+.dockerignore
+index.html
+upload.html
+oauth.js
+upload-test.js
+create-folder.js
+*.exe

@@ -73,12 +73,44 @@ function isAllowedFile(buffer, mimeType) {
     );
   }
 
-  // HEIC, HEIF, MP4 und MOV
+  // ========================================
+  // HEIC, HEIF, MP4 UND MOV
+  // ========================================
+
   if (buffer.toString("ascii", 4, 8) === "ftyp") {
 
-    const brand = buffer.toString("ascii", 8, 12);
+    // Größe der ftyp-Box auslesen
+    const boxSize = buffer.readUInt32BE(0);
 
-    const brands = {
+    // Ungültige Box-Größen ablehnen
+    if (
+      boxSize < 16 ||
+      boxSize > buffer.length
+    ) {
+      return false;
+    }
+
+    const brands = new Set();
+
+    // Hauptmarke
+    brands.add(
+      buffer.toString("ascii", 8, 12)
+    );
+
+    // Kompatible Marken innerhalb der ftyp-Box
+    for (
+      let i = 16;
+      i + 4 <= boxSize;
+      i += 4
+    ) {
+      brands.add(
+        buffer.toString("ascii", i, i + 4)
+      );
+    }
+
+    // Erlaubte Formatmarken
+    const allowedBrands = {
+
       "image/heic": [
         "heic",
         "heix",
@@ -88,7 +120,9 @@ function isAllowedFile(buffer, mimeType) {
 
       "image/heif": [
         "mif1",
-        "msf1"
+        "msf1",
+        "heic",
+        "heix"
       ],
 
       "video/mp4": [
@@ -107,9 +141,14 @@ function isAllowedFile(buffer, mimeType) {
       ]
     };
 
-    return (brands[mimeType] || []).includes(brand);
+    return (
+      allowedBrands[mimeType] || []
+    ).some(
+      brand => brands.has(brand)
+    );
   }
 
+  // Unbekannte Dateisignaturen ablehnen
   return false;
 }
 
@@ -178,7 +217,7 @@ app.post(
         });
       }
 
-      // Dateisignatur prüfen
+      // Tatsächliche Dateisignatur prüfen
       if (!isAllowedFile(req.file.buffer, req.file.mimetype)) {
         return res.status(415).json({
           success: false,

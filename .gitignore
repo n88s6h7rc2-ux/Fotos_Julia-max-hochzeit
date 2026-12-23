@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+*.exe
+upload-test.js
+oauth.js
+create-folder.js
+upload.html

@@ -22,7 +22,7 @@
 </main>
 <script>
 // Für den lokalen Test. Beim Cloud-Run-Deployment später durch die HTTPS-URL ersetzen.
-const API_URL = 'http://localhost:8080/api/upload';
+const API_URL = "https://julia-max-fotos-617513402483.europe-west3.run.app/api/upload";
 const MAX_FILES = 30, MAX_BYTES = 25 * 1024 * 1024;
 const picker=document.getElementById('picker'),grid=document.getElementById('grid');
 const views=['startView','reviewView','progressView','doneView']; let files=[]; let urls=[];
